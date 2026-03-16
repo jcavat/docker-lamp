@@ -1,13 +1,12 @@
-version: "3.1"
 services:
     www:
         build: .
+        depends_on:
+            - db
         ports: 
             - "80:80"
         volumes:
             - ./www:/var/www/html/
-        links:
-            - db:ms8db
         networks:
             - default
     db:
@@ -25,10 +24,12 @@ services:
             - ./dump:/docker-entrypoint-initdb.d
             - ./conf:/etc/mysql/conf.d
         networks:
-            - default
+            default:
+                aliases:
+                    - ms8db
     phpmyadmin:
         image: phpmyadmin/phpmyadmin
-        links: 
-            - db:ms8db
+        depends_on:
+            - db
         ports:
             - 8080:80
